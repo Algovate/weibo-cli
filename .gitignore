@@ -1,0 +1,41 @@
+# Node / TypeScript
+node_modules/
+dist/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor junk
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+*.iml
+
+# Tests / coverage
+coverage/
+.jest-cache/
+.jest/
+
+# Playwright / browser artifacts
+playwright-report/
+playwright/.cache/
+trace.zip
+
+# Python (uv / virtualenvs)
+.venv/
+venv/
+.python-version
+
+# Misc
+.tmp/
+.temp/
+*.tmp

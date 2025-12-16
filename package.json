@@ -1,0 +1,32 @@
+{
+  "name": "weibo-cli",
+  "version": "0.1.0",
+  "description": "Command-line tool to publish posts on weibo.com using Playwright and TypeScript.",
+  "main": "dist/index.js",
+  "bin": {
+    "weibo": "bin/weibo-cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts"
+  },
+  "keywords": [
+    "weibo",
+    "cli",
+    "playwright",
+    "typescript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@playwright/test": "^1.49.0",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  }
+}

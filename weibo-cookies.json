@@ -1,0 +1,112 @@
+[
+  {
+    "name": "XSRF-TOKEN",
+    "value": "N2DyT2hsgcwyOKi0d1f_LTaz",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "SCF",
+    "value": "AjPsV8JCODxZO-aT_3RvSESj3tsv7H7lamcjrwvhi6QmlnZfMpwZBev2M0M3rR1I9yyWOiCTY3THk3S3VbVWhCI.",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "WBPSESS",
+    "value": "v7SrHGyQ2qD-RqpFl8qyuRLRIx798kLLbQ71whTQDUpUlpd5-F5w2MrUsf8DWzBT1_IAYKcB8e54JN2fDsJNZCNfW4CVmMf3OUvM-16JcBDhn64peE0VZw6bLAudGetDNzZvFPNWWVAoclRBwFHDDw==",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "_s_tentry",
+    "value": "weibo.com",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "Apache",
+    "value": "4048154212530.116.1765871976882",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "SINAGLOBAL",
+    "value": "4048154212530.116.1765871976882",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "ULV",
+    "value": "1765871976883:1:1:1:4048154212530.116.1765871976882:",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "PC_TOKEN",
+    "value": "6507639413",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "ALF",
+    "value": "1768464437",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "SUB",
+    "value": "_2A25ERWNlDeRhGeVH71IZ9ybIyzmIHXVnO_qtrDV8PUJbkNAYLXP9kW1NT0B3RVfePiYgRdnLS3XuHra2OmHAu_xn",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "SUBP",
+    "value": "0033WrSXqPxfM725Ws9jqgMF55529P9D9WhZjQauqr-eiknmi040lvN95JpX5KzhUgL.Foe4Sh5RS0nXeh-2dJLoI7ULMNWLMJSV",
+    "domain": "weibo.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  }
+]
