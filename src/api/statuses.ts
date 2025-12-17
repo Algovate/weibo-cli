@@ -32,11 +32,14 @@ export async function postStatusViaApi(
     body.set("visible", "0");
     body.set("share_id", "");
     body.set("vote", "");
-    body.set("vote", "");
     body.set("media", "");
 
     if (options.picId) {
         body.set("pic_id", options.picId);
+    }
+
+    if (options.media) {
+        body.set("media", JSON.stringify(options.media));
     }
 
     const headers = {
@@ -155,10 +158,11 @@ export async function showStatusViaApi(
 }
 
 /**
- * Like a status via the Weibo API.
+ * Internal helper for like/unlike actions.
  */
-export async function setLikeViaApi(
-    options: WeiboSetLikeOptions
+async function likeActionViaApi(
+    options: WeiboSetLikeOptions,
+    action: "setLike" | "cancelLike"
 ): Promise<WeiboSetLikeResponse> {
     const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
         options.cookiesPath
@@ -169,7 +173,8 @@ export async function setLikeViaApi(
         "content-type": "application/json"
     };
 
-    const res = await fetch("https://weibo.com/ajax/statuses/setLike", {
+    const url = `https://weibo.com/ajax/statuses/${action}`;
+    const res = await fetch(url, {
         method: "POST",
         headers,
         body: JSON.stringify({ id: options.statusId })
@@ -178,13 +183,29 @@ export async function setLikeViaApi(
     if (!res.ok) {
         const text = await res.text();
         throw new Error(
-            `Weibo setLike API failed: ${res.status} ${res.statusText} - ${text}`
+            `Weibo ${action} API failed: ${res.status} ${res.statusText} - ${text}`
         );
     }
 
-    const json = (await res.json()) as WeiboSetLikeResponse;
+    return (await res.json()) as WeiboSetLikeResponse;
+}
 
-    return json;
+/**
+ * Like a status via the Weibo API.
+ */
+export async function setLikeViaApi(
+    options: WeiboSetLikeOptions
+): Promise<WeiboSetLikeResponse> {
+    return likeActionViaApi(options, "setLike");
+}
+
+/**
+ * Cancel like (unlike) a status via the Weibo API.
+ */
+export async function cancelLikeViaApi(
+    options: WeiboSetLikeOptions
+): Promise<WeiboSetLikeResponse> {
+    return likeActionViaApi(options, "cancelLike");
 }
 
 /**

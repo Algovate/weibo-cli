@@ -26,6 +26,7 @@ export interface WeiboApiPostOptions {
     text: string;
     cookiesPath: string;
     picId?: string;
+    media?: any;
 }
 
 export interface WeiboPostResponse {

@@ -13,8 +13,9 @@ export function registerPostCommand(program: Command): void {
         .description("Publish a new Weibo post")
         .argument("<text>", "Text content of the post")
         .option("-i, --image <path...>", "One or more image file paths to attach")
+        .option("-v, --video <path>", "Video file path to attach")
         .option("-H, --headless", "Run browser in headless mode", DEFAULT_HEADLESS)
-        .action(async function (this: Command, text: string, opts: { image?: string[]; headless?: boolean }) {
+        .action(async function (this: Command, text: string, opts: { image?: string[]; video?: string; headless?: boolean }) {
             const globalOpts = getGlobalOpts(this);
             let publisher: WeiboPublisher | undefined;
 
@@ -38,9 +39,22 @@ export function registerPostCommand(program: Command): void {
                     }
                 }
 
+                if (opts.video) {
+                    const absPath = path.resolve(opts.video);
+                    try {
+                        const stat = await fs.stat(absPath);
+                        if (!stat.isFile()) {
+                            throw new Error(`Video path is not a file: ${absPath}`);
+                        }
+                    } catch {
+                        throw new Error(`Video file does not exist or is not accessible: ${absPath}`);
+                    }
+                }
+
                 const options: PostOptions = {
                     text,
                     imagePaths,
+                    videoPath: opts.video,
                     cookiesPath: globalOpts.cookies,
                     headless: opts.headless ?? DEFAULT_HEADLESS
                 };

@@ -4,6 +4,7 @@ import {
     destroyStatusViaApi,
     showStatusViaApi,
     setLikeViaApi,
+    cancelLikeViaApi,
     repostStatusViaApi,
     createCommentViaApi
 } from "../api";
@@ -12,7 +13,7 @@ import { getGlobalOpts, output } from "../utils/cliHelpers";
 export function registerStatusCommands(program: Command): void {
     const statusCmd = program
         .command("status")
-        .description("Status operations (show, delete, like, repost, comment)");
+        .description("Status operations (show, delete, like, unlike, repost, comment)");
 
     // status show <id>
     statusCmd
@@ -111,6 +112,37 @@ export function registerStatusCommands(program: Command): void {
                 process.exitCode = 0;
             } catch (err) {
                 logger.error(`Failed to like status: ${String(err)}`);
+                process.exitCode = 1;
+            }
+        });
+
+    // status unlike <id>
+    statusCmd
+        .command("unlike")
+        .description("Unlike (cancel like) a Weibo status by ID")
+        .argument("<id>", "Weibo status ID to unlike")
+        .action(async function (this: Command, id: string) {
+            const globalOpts = getGlobalOpts(this);
+
+            try {
+                const json = await cancelLikeViaApi({
+                    statusId: id,
+                    cookiesPath: globalOpts.cookies
+                });
+
+                if (globalOpts.json) {
+                    output(json, globalOpts);
+                } else {
+                    if (json.ok === 1 || json.result) {
+                        logger.info(`Unliked status ${id} successfully.`);
+                    } else {
+                        logger.info(`cancelLike call for status ${id} completed.`);
+                    }
+                }
+
+                process.exitCode = 0;
+            } catch (err) {
+                logger.error(`Failed to unlike status: ${String(err)}`);
                 process.exitCode = 1;
             }
         });

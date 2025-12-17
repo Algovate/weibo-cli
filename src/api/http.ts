@@ -8,6 +8,11 @@ import path from "path";
 import type { Cookie, CookieHeaderAndXsrf } from "./types";
 
 /**
+ * Default User-Agent string for Weibo API requests.
+ */
+export const USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+
+/**
  * Build a cookie header string from an array of cookies.
  * Also extracts the XSRF token if present.
  */
@@ -70,7 +75,20 @@ export function buildWeiboDefaultHeaders(xsrfToken: string, cookieHeader: string
         referer: "https://weibo.com/",
         "client-version": "v2.47.140",
         "server-version": "v2025.12.16.1",
-        "user-agent":
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+        "user-agent": USER_AGENT
+    };
+}
+
+/**
+ * Build browser fingerprint headers for cross-origin requests.
+ * These headers help match browser behavior for CORS requests.
+ */
+export function buildBrowserFingerprintHeaders(): Record<string, string> {
+    return {
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "sec-ch-ua": '"Chromium";v="142", "Google Chrome";v="142", "Not_A Brand";v="99"',
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": '"macOS"'
     };
 }

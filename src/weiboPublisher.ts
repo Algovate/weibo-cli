@@ -5,7 +5,7 @@ import { launchBrowser } from "./browser";
 import { BASE_URL, DEFAULT_TIMEOUT_MS } from "./config";
 import { logger } from "./logger";
 import type { AuthOptions, PostOptions } from "./types";
-import { postStatusViaApi, extractCanonicalId, uploadImage } from "./api";
+import { postStatusViaApi, extractCanonicalId, uploadImage, uploadVideo } from "./api";
 import { WeiboPostResponse } from "./api/types";
 
 export class WeiboPublisher {
@@ -81,11 +81,54 @@ export class WeiboPublisher {
       }
     }
 
+    let mediaData: any | undefined;
+    if (options.videoPath) {
+      if (options.imagePaths && options.imagePaths.length > 0) {
+        throw new Error("Cannot upload both video and images in the same post.");
+      }
+
+      const absVideoPath = path.resolve(options.videoPath);
+      logger.info(`Uploading video: ${absVideoPath}`);
+
+      // We need cookies to upload video
+      const cookiesStr = await fs.readFile(path.resolve(options.cookiesPath), 'utf-8');
+      const cookies = JSON.parse(cookiesStr);
+      // Cookies in file are array of objects with name, value. Convert to "name=value".
+      const cookieStrings = cookies.map((c: any) => `${c.name}=${c.value}`);
+
+      try {
+        const videoResult = await uploadVideo(absVideoPath, cookieStrings);
+        logger.info(`Video uploaded. Media ID: ${videoResult.media_id}`);
+
+        // Construct media JSON for statuses/update
+        mediaData = {
+          titles: [{ title: options.text.substring(0, 30), default: "true" }],
+          covers: videoResult.cover_pid ? [{
+            pid: videoResult.cover_pid,
+            source: 11,
+            width: videoResult.width,
+            height: videoResult.height
+          }] : [],
+          free_duration: { start: 0, end: 30 },
+          type: "video",
+          media_id: videoResult.media_id,
+          resource: { video_down: 1, allow_clip: 1 },
+          homemade: { channel_ids: [], type: 0 },
+          approval_reprint: "1"
+        };
+
+      } catch (err) {
+        logger.error(`Failed to upload video: ${err}`);
+        throw err;
+      }
+    }
+
     logger.info("Posting via Weibo AJAX API (no browser automation)...");
     const response = await postStatusViaApi({
       text: options.text,
       cookiesPath: options.cookiesPath,
-      picId
+      picId,
+      media: mediaData
     });
 
     const id = response.canonicalId ?? extractCanonicalId(response.data, response);
@@ -108,5 +151,3 @@ export class WeiboPublisher {
     }
   }
 }
-
-
