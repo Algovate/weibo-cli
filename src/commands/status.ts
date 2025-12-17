@@ -6,7 +6,7 @@ import {
     setLikeViaApi,
     repostStatusViaApi,
     createCommentViaApi
-} from "../weiboApi";
+} from "../api";
 import { getGlobalOpts, output } from "../utils/cliHelpers";
 
 export function registerStatusCommands(program: Command): void {

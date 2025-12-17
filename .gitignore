@@ -39,3 +39,4 @@ venv/
 .tmp/
 .temp/
 *.tmp
+data/

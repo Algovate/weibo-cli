@@ -5,7 +5,7 @@ import {
     fetchFriendsTimeline,
     fetchGroupsTimeline,
     fetchUnreadFriendsTimeline
-} from "../weiboApi";
+} from "../api";
 import { getGlobalOpts, output } from "../utils/cliHelpers";
 
 export function registerFeedCommands(program: Command): void {

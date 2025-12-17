@@ -5,7 +5,8 @@ import { launchBrowser } from "./browser";
 import { BASE_URL, DEFAULT_TIMEOUT_MS } from "./config";
 import { logger } from "./logger";
 import type { AuthOptions, PostOptions } from "./types";
-import { postStatusViaApi, extractCanonicalId, WeiboPostResponse } from "./weiboApi";
+import { postStatusViaApi, extractCanonicalId, uploadImage } from "./api";
+import { WeiboPostResponse } from "./api/types";
 
 export class WeiboPublisher {
   private browser?: Browser;
@@ -48,16 +49,43 @@ export class WeiboPublisher {
   }
 
   async publishPost(options: PostOptions): Promise<{ id?: string; raw: WeiboPostResponse }> {
+    let picId: string | undefined;
+
     if (options.imagePaths && options.imagePaths.length > 0) {
-      throw new Error(
-        "Image uploads are not yet supported via the direct API path. Please post text-only for now."
-      );
+      if (options.imagePaths.length > 9) {
+        throw new Error("Weibo allows a maximum of 9 images per post.");
+      }
+
+      const uploadedPids: { type: string; pid: string }[] = [];
+
+      for (const imgPath of options.imagePaths) {
+        // Resolve absolute path if needed
+        const absImgPath = path.resolve(imgPath);
+        logger.info(`Uploading image: ${absImgPath}`);
+
+        try {
+          const pid = await uploadImage(absImgPath, options.cookiesPath);
+          logger.info(`Uploaded image, pid=${pid}`);
+          // Assuming JPEG type for simplicity, or we could detect extension. 
+          // Weibo API usually accepts generic or specific types. 
+          // The observation in curl was "image/jpeg".
+          uploadedPids.push({ type: "image/jpeg", pid });
+        } catch (err) {
+          logger.error(`Failed to upload ${absImgPath}: ${err}`);
+          throw err;
+        }
+      }
+
+      if (uploadedPids.length > 0) {
+        picId = JSON.stringify(uploadedPids);
+      }
     }
 
     logger.info("Posting via Weibo AJAX API (no browser automation)...");
     const response = await postStatusViaApi({
       text: options.text,
-      cookiesPath: options.cookiesPath
+      cookiesPath: options.cookiesPath,
+      picId
     });
 
     const id = response.canonicalId ?? extractCanonicalId(response.data, response);

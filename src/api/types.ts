@@ -25,6 +25,7 @@ export interface StatusIdFields {
 export interface WeiboApiPostOptions {
     text: string;
     cookiesPath: string;
+    picId?: string;
 }
 
 export interface WeiboPostResponse {

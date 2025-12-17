@@ -32,7 +32,12 @@ export async function postStatusViaApi(
     body.set("visible", "0");
     body.set("share_id", "");
     body.set("vote", "");
+    body.set("vote", "");
     body.set("media", "");
+
+    if (options.picId) {
+        body.set("pic_id", options.picId);
+    }
 
     const headers = {
         ...buildWeiboDefaultHeaders(xsrfToken, cookieHeader),
