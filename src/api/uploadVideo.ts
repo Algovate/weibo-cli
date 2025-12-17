@@ -6,6 +6,7 @@ import { VideoUploadInitResponse, VideoUploadChunkResponse, MultimediaBatchRespo
 import { calculateBufferMd5 } from '../utils/crypto';
 import { USER_AGENT, buildBrowserFingerprintHeaders } from './http';
 import { cookieManager } from './cookieManager';
+import { verifyCaptchaForVideoUpload } from './captchaVerify';
 
 export interface UploadVideoResult {
     media_id: string;
@@ -17,7 +18,7 @@ export interface UploadVideoResult {
 export async function uploadVideo(filePath: string): Promise<UploadVideoResult> {
     const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
-    // Base headers for all requests
+    // Base headers for same-origin requests (weibo.com)
     const baseHeaders = {
         'User-Agent': USER_AGENT,
         'Cookie': cookieHeader,
@@ -28,7 +29,7 @@ export async function uploadVideo(filePath: string): Promise<UploadVideoResult> 
     };
 
     // Headers for cross-origin requests (fileplatform/upload servers)
-    // Extends base headers with browser fingerprint for CORS requests
+    // These are same-site (under weibo.com) so cookies are sent
     const crossOriginHeaders = {
         ...baseHeaders,
         ...buildBrowserFingerprintHeaders()
@@ -88,30 +89,61 @@ export async function uploadVideo(filePath: string): Promise<UploadVideoResult> 
 
     logger.debug(`Initializing upload with URL: ${initUrl.toString()}`);
 
-    // Construct multipart/mixed body manually
-    // HAR Boundary uses seconds (10 digits), not milliseconds (13 digits)
-    const boundaryTimestamp = Math.floor(Date.now() / 1000);
-    const boundary = `2067456weiboPro${boundaryTimestamp}`;
-    const bizFileContent = JSON.stringify({ mediaprops: JSON.stringify({ screenshot: 1 }) });
+    // Helper function to make init request
+    const makeInitRequest = async (boundaryTs: number): Promise<Response> => {
+        const boundary = `2067456weiboPro${boundaryTs}`;
+        const bizFileContent = JSON.stringify({ mediaprops: JSON.stringify({ screenshot: 1 }) });
+        const multipartBody =
+            `--${boundary}\r\n` +
+            `Content-Disposition: form-data; name="biz_file"\r\n\r\n` +
+            `${bizFileContent}\r\n` +
+            `--${boundary}--\r\n`;
 
-    // Body should start with --boundary
-    const multipartBody =
-        `--${boundary}\r\n` +
-        `Content-Disposition: form-data; name="biz_file"\r\n\r\n` +
-        `${bizFileContent}\r\n` +
-        `--${boundary}--\r\n`;
+        logger.debug(`Multipart Body:\n${multipartBody}`);
 
-    logger.debug(`Multipart Body:\n${multipartBody}`);
+        return fetch(initUrl.toString(), {
+            method: "POST",
+            headers: {
+                ...crossOriginHeaders,
+                'Content-Type': `multipart/mixed; boundary=${boundary}`,
+                'Content-Length': String(Buffer.byteLength(multipartBody))
+            },
+            body: multipartBody
+        });
+    };
 
-    const initRes = await fetch(initUrl.toString(), {
-        method: "POST",
-        headers: {
-            ...crossOriginHeaders,
-            'Content-Type': `multipart/mixed; boundary=${boundary}`,
-            'Content-Length': String(Buffer.byteLength(multipartBody))
-        },
-        body: multipartBody
-    });
+    // First attempt at init
+    let initRes = await makeInitRequest(Math.floor(Date.now() / 1000));
+
+    // Check for CAPTCHA requirement (error 20385) or invalid params (20380 may also require verification)
+    if (!initRes.ok && initRes.status === 400) {
+        const errorText = await initRes.text();
+        try {
+            const errorJson = JSON.parse(errorText);
+            // Both 20385 and 20380 may require identity verification
+            if (errorJson.error_code === 20385 || errorJson.error_code === 20380) {
+                logger.info(`Error ${errorJson.error_code}: ${errorJson.error}. Launching browser for CAPTCHA...`);
+
+                // Trigger CAPTCHA verification flow
+                const captchaResult = await verifyCaptchaForVideoUpload(sessionId);
+
+                if (!captchaResult.success) {
+                    throw new Error("CAPTCHA verification failed. Please try again.");
+                }
+
+                // Retry init request with new timestamp but same session_id
+                logger.info("CAPTCHA verified. Retrying video upload init...");
+                initRes = await makeInitRequest(Math.floor(Date.now() / 1000));
+            } else {
+                throw new Error(`Failed to initialize upload: ${initRes.status} ${errorText}`);
+            }
+        } catch (e) {
+            if (e instanceof SyntaxError) {
+                throw new Error(`Failed to initialize upload: ${initRes.status} ${errorText}`);
+            }
+            throw e;
+        }
+    }
 
     if (!initRes.ok) {
         const text = await initRes.text();

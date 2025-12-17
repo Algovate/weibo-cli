@@ -12,7 +12,7 @@ export function registerPostCommand(program: Command): void {
         .description("Publish a new Weibo post")
         .argument("<text>", "Text content of the post")
         .option("-i, --image <path...>", "One or more image file paths to attach")
-        .option("-v, --video <path>", "Video file path to attach")
+        .option("--video <path>", "Video file path to attach")
         .action(async function (this: Command, text: string, opts: { image?: string[]; video?: string }) {
             const globalOpts = getGlobalOpts(this);
             let publisher: WeiboPublisher | undefined;
