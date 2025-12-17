@@ -180,7 +180,24 @@ async function likeActionViaApi(
         );
     }
 
-    return (await res.json()) as WeiboSetLikeResponse;
+    const json = (await res.json()) as WeiboSetLikeResponse & {
+        ok?: number;
+        result?: boolean;
+        msg?: string;
+        message?: string;
+    };
+
+    if (json.ok !== undefined && json.ok !== 1) {
+        throw new Error(`Weibo ${action} API responded with ok=${json.ok}${json.msg ? `, msg=${json.msg}` : ""}`);
+    }
+
+    if (json.result === false) {
+        throw new Error(
+            `Weibo ${action} API responded with result=false${json.msg ? `, msg=${json.msg}` : ""}`
+        );
+    }
+
+    return json;
 }
 
 /**

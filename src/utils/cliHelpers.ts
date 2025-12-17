@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { DEFAULT_COOKIES_PATH } from "../config";
 import { cookieManager } from "../api";
+import { setLoggerVerbose } from "../logger";
 
 export interface GlobalOptions {
     cookies: string;
@@ -10,10 +11,13 @@ export interface GlobalOptions {
 
 export function getGlobalOpts(cmd: Command): GlobalOptions {
     const opts = cmd.optsWithGlobals();
+    const verboseFlag = Boolean(opts.verbose ?? false) || Boolean(process.env.DEBUG);
+    setLoggerVerbose(verboseFlag);
+
     return {
         cookies: opts.cookies ?? DEFAULT_COOKIES_PATH,
         json: opts.json ?? false,
-        verbose: opts.verbose ?? false
+        verbose: verboseFlag
     };
 }
 
@@ -31,3 +35,19 @@ export function output(data: unknown, _globalOpts: GlobalOptions): void {
     console.log(JSON.stringify(data, null, 2));
 }
 
+export function parseNumberOption(
+    rawValue: string | undefined,
+    defaultValue: number,
+    optionName: string
+): number {
+    if (rawValue === undefined) {
+        return defaultValue;
+    }
+
+    const parsed = Number(rawValue);
+    if (!Number.isFinite(parsed)) {
+        throw new Error(`Option ${optionName} must be a valid number (received "${rawValue}")`);
+    }
+
+    return parsed;
+}

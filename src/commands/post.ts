@@ -1,7 +1,6 @@
 import { Command } from "commander";
 import { promises as fs } from "fs";
 import path from "path";
-import { DEFAULT_HEADLESS } from "../config";
 import { logger } from "../logger";
 import { WeiboPublisher } from "../weiboPublisher";
 import type { PostOptions } from "../types";
@@ -14,8 +13,7 @@ export function registerPostCommand(program: Command): void {
         .argument("<text>", "Text content of the post")
         .option("-i, --image <path...>", "One or more image file paths to attach")
         .option("-v, --video <path>", "Video file path to attach")
-        .option("-H, --headless", "Run browser in headless mode", DEFAULT_HEADLESS)
-        .action(async function (this: Command, text: string, opts: { image?: string[]; video?: string; headless?: boolean }) {
+        .action(async function (this: Command, text: string, opts: { image?: string[]; video?: string }) {
             const globalOpts = getGlobalOpts(this);
             let publisher: WeiboPublisher | undefined;
 
@@ -55,8 +53,7 @@ export function registerPostCommand(program: Command): void {
                 const options: PostOptions = {
                     text,
                     imagePaths,
-                    videoPath: opts.video,
-                    headless: opts.headless ?? DEFAULT_HEADLESS
+                    videoPath: opts.video
                 };
 
                 const result = await publisher.publishPost(options);

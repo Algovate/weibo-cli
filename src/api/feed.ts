@@ -4,6 +4,7 @@
 
 import { buildWeiboDefaultHeaders } from "./http";
 import { cookieManager } from "./cookieManager";
+import { DEFAULT_LIST_ID } from "../config";
 import type {
     WeiboUnreadTimelineOptions,
     WeiboFeedTimelineOptions,
@@ -16,29 +17,52 @@ import type {
 export async function fetchUnreadFriendsTimeline(
     options: WeiboUnreadTimelineOptions
 ): Promise<unknown> {
-    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
+    const refresh = options.refresh ?? 4;
+    const sinceId = options.sinceId ?? 0;
+    const count = options.count ?? 15;
+    const userProvidedListId = options.listId !== undefined;
 
-    const url = new URL("https://weibo.com/ajax/feed/unreadfriendstimeline");
-    url.searchParams.set("list_id", options.listId ?? "100013940878405");
-    url.searchParams.set("refresh", String(options.refresh ?? 4));
-    url.searchParams.set("since_id", String(options.sinceId ?? 0));
-    url.searchParams.set("count", String(options.count ?? 15));
+    const attempts: (string | undefined)[] = [];
+    const seen = new Set<string>();
+    const addAttempt = (value: string | undefined) => {
+        const key = value ?? "undefined";
+        if (seen.has(key)) {
+            return;
+        }
+        seen.add(key);
+        attempts.push(value);
+    };
 
-    const headers = buildWeiboDefaultHeaders(xsrfToken, cookieHeader);
-
-    const res = await fetch(url.toString(), {
-        method: "GET",
-        headers
-    });
-
-    if (!res.ok) {
-        const text = await res.text();
-        throw new Error(
-            `Weibo unread timeline API failed: ${res.status} ${res.statusText} - ${text}`
-        );
+    if (userProvidedListId) {
+        addAttempt(options.listId);
+    } else {
+        addAttempt(DEFAULT_LIST_ID);
+        addAttempt(undefined);
     }
 
-    return res.json();
+    let lastError: Error | undefined;
+    for (const listId of attempts) {
+        try {
+            return await requestUnreadFriendsTimeline({
+                listId,
+                refresh,
+                sinceId,
+                count
+            });
+        } catch (err) {
+            lastError = err as Error;
+            const status = (err as any)?.status;
+            if (
+                status !== 404 ||
+                userProvidedListId ||
+                listId === undefined
+            ) {
+                throw err;
+            }
+        }
+    }
+
+    throw lastError ?? new Error("Failed to fetch unread timeline.");
 }
 
 /**
@@ -47,21 +71,108 @@ export async function fetchUnreadFriendsTimeline(
 export async function fetchFriendsTimeline(
     options: WeiboFeedTimelineOptions
 ): Promise<unknown> {
-    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
-
-    const listId = options.listId ?? "100013940878405";
     const refresh = options.refresh ?? 4;
     const sinceId = options.sinceId ?? 0;
     const count = options.count ?? 25;
-    const fid = options.fid ?? listId;
+    const userProvidedIds = options.listId !== undefined || options.fid !== undefined;
 
+    type Attempt = { listId?: string; fid?: string };
+    const attempts: Attempt[] = [];
+    const seen = new Set<string>();
+    const addAttempt = (attempt: Attempt) => {
+        const key = `${attempt.listId ?? "undefined"}|${attempt.fid ?? "undefined"}`;
+        if (seen.has(key)) {
+            return;
+        }
+        seen.add(key);
+        attempts.push(attempt);
+    };
+
+    if (userProvidedIds) {
+        addAttempt({
+            listId: options.listId,
+            fid: options.fid ?? options.listId
+        });
+    } else {
+        addAttempt({
+            listId: DEFAULT_LIST_ID,
+            fid: DEFAULT_LIST_ID
+        });
+        addAttempt({});
+    }
+
+    let lastError: Error | undefined;
+    for (const attempt of attempts) {
+        try {
+            return await requestFriendsTimeline({
+                listId: attempt.listId,
+                fid: attempt.fid,
+                refresh,
+                sinceId,
+                count
+            });
+        } catch (err) {
+            lastError = err as Error;
+            const status = (err as any)?.status;
+            if (
+                status !== 404 ||
+                userProvidedIds ||
+                attempt.listId === undefined
+            ) {
+                throw err;
+            }
+        }
+    }
+
+    throw lastError ?? new Error("Failed to fetch friends timeline.");
+}
+
+interface FriendsTimelineRequest {
+    listId?: string;
+    fid?: string;
+    refresh: number;
+    sinceId: number;
+    count: number;
+}
+
+interface UnreadTimelineRequest {
+    listId?: string;
+    refresh: number;
+    sinceId: number;
+    count: number;
+}
+
+async function requestFriendsTimeline(params: FriendsTimelineRequest): Promise<unknown> {
     const url = new URL("https://weibo.com/ajax/statuses/friends/timeline");
-    url.searchParams.set("list_id", listId);
-    url.searchParams.set("refresh", String(refresh));
-    url.searchParams.set("since_id", String(sinceId));
-    url.searchParams.set("count", String(count));
-    url.searchParams.set("fid", fid);
+    url.searchParams.set("refresh", String(params.refresh));
+    url.searchParams.set("since_id", String(params.sinceId));
+    url.searchParams.set("count", String(params.count));
 
+    if (params.listId) {
+        url.searchParams.set("list_id", params.listId);
+    }
+    if (params.fid) {
+        url.searchParams.set("fid", params.fid);
+    }
+
+    return performTimelineRequest(url, "friends timeline");
+}
+
+async function requestUnreadFriendsTimeline(params: UnreadTimelineRequest): Promise<unknown> {
+    const url = new URL("https://weibo.com/ajax/feed/unreadfriendstimeline");
+    url.searchParams.set("refresh", String(params.refresh));
+    url.searchParams.set("since_id", String(params.sinceId));
+    url.searchParams.set("count", String(params.count));
+
+    if (params.listId) {
+        url.searchParams.set("list_id", params.listId);
+    }
+
+    return performTimelineRequest(url, "unread timeline");
+}
+
+async function performTimelineRequest(url: URL, label: string): Promise<unknown> {
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
     const headers = buildWeiboDefaultHeaders(xsrfToken, cookieHeader);
 
     const res = await fetch(url.toString(), {
@@ -71,8 +182,35 @@ export async function fetchFriendsTimeline(
 
     if (!res.ok) {
         const text = await res.text();
+        const error: Error & { status?: number; body?: string } = new Error(
+            `Weibo ${label} API failed: ${res.status} ${res.statusText} - ${text}`
+        );
+        error.status = res.status;
+        error.body = text;
+        throw error;
+    }
+
+    return res.json();
+}
+
+/**
+ * Fetch all user groups/subscriptions.
+ */
+export async function fetchAllGroups(): Promise<unknown> {
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
+    const headers = buildWeiboDefaultHeaders(xsrfToken, cookieHeader);
+
+    const url = "https://weibo.com/ajax/feed/allGroups";
+
+    const res = await fetch(url, {
+        method: "GET",
+        headers
+    });
+
+    if (!res.ok) {
+        const text = await res.text();
         throw new Error(
-            `Weibo friends timeline API failed: ${res.status} ${res.statusText} - ${text}`
+            `Weibo allGroups API failed: ${res.status} ${res.statusText} - ${text}`
         );
     }
 

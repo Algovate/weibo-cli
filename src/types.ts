@@ -7,7 +7,6 @@ export interface PostOptions {
   text: string;
   imagePaths?: string[];
   videoPath?: string;
-  headless?: boolean;
 }
 
 export interface VideoUploadInitResponse {
@@ -43,5 +42,4 @@ export interface MultimediaBatchResponse {
   };
   ok: number;
 }
-
 

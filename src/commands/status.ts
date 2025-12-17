@@ -41,7 +41,11 @@ export function registerStatusCommands(program: Command): void {
                     const fullText = json.longText?.content ?? json.text_raw ?? json.text ?? "";
                     const snippet = typeof fullText === "string" ? fullText.slice(0, 120) : "";
                     logger.info(`Status: id=${String(statusId)}, user=${user?.screen_name ?? ""}, text=${snippet}`);
-                    console.log(JSON.stringify(json, null, 2));
+                    if (typeof fullText === "string") {
+                        console.log(fullText);
+                    } else {
+                        logger.info("Use --json to inspect the full response payload.");
+                    }
                 }
 
                 process.exitCode = 0;
