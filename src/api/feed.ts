@@ -2,7 +2,8 @@
  * Feed/Timeline Weibo API functions.
  */
 
-import { resolveCookieHeaderAndXsrf, buildWeiboDefaultHeaders } from "./http";
+import { buildWeiboDefaultHeaders } from "./http";
+import { cookieManager } from "./cookieManager";
 import type {
     WeiboUnreadTimelineOptions,
     WeiboFeedTimelineOptions,
@@ -15,9 +16,7 @@ import type {
 export async function fetchUnreadFriendsTimeline(
     options: WeiboUnreadTimelineOptions
 ): Promise<unknown> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const url = new URL("https://weibo.com/ajax/feed/unreadfriendstimeline");
     url.searchParams.set("list_id", options.listId ?? "100013940878405");
@@ -48,9 +47,7 @@ export async function fetchUnreadFriendsTimeline(
 export async function fetchFriendsTimeline(
     options: WeiboFeedTimelineOptions
 ): Promise<unknown> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const listId = options.listId ?? "100013940878405";
     const refresh = options.refresh ?? 4;
@@ -88,9 +85,7 @@ export async function fetchFriendsTimeline(
 export async function fetchGroupsTimeline(
     options: WeiboFeedTimelineOptions
 ): Promise<unknown> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     if (!options.listId) {
         throw new Error("Weibo groups timeline requires a listId option.");

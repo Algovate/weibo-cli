@@ -5,6 +5,7 @@ import { logger } from '../logger';
 import { VideoUploadInitResponse, VideoUploadChunkResponse, MultimediaBatchResponse } from '../types';
 import { calculateBufferMd5 } from '../utils/crypto';
 import { USER_AGENT, buildBrowserFingerprintHeaders } from './http';
+import { cookieManager } from './cookieManager';
 
 export interface UploadVideoResult {
     media_id: string;
@@ -13,14 +14,8 @@ export interface UploadVideoResult {
     height?: number;
 }
 
-function getXsrfToken(cookieHeader: string): string {
-    const match = cookieHeader.match(/XSRF-TOKEN=([^;]+)/);
-    return match ? match[1] : '';
-}
-
-export async function uploadVideo(filePath: string, cookies: string[]): Promise<UploadVideoResult> {
-    const cookieHeader = cookies.join('; ');
-    const xsrfToken = getXsrfToken(cookieHeader);
+export async function uploadVideo(filePath: string): Promise<UploadVideoResult> {
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     // Base headers for all requests
     const baseHeaders = {

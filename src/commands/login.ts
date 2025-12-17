@@ -31,11 +31,11 @@ export function registerLoginCommand(program: Command): void {
                 await publisher.saveCookies(options.cookiesPath);
                 await publisher.close();
                 logger.info(`Cookies saved to ${options.cookiesPath}`);
-                process.exitCode = 0;
+                process.exit(0);
             } catch (err) {
                 logger.error(`Authentication flow failed: ${String(err)}`);
                 await publisher.close();
-                process.exitCode = 1;
+                process.exit(1);
             }
         });
 }

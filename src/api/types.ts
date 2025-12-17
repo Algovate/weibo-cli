@@ -24,7 +24,6 @@ export interface StatusIdFields {
 
 export interface WeiboApiPostOptions {
     text: string;
-    cookiesPath: string;
     picId?: string;
     media?: any;
 }
@@ -45,7 +44,6 @@ export interface WeiboPostResponse {
 
 export interface WeiboDestroyOptions {
     id: string;
-    cookiesPath: string;
 }
 
 export interface WeiboDestroyResponse {
@@ -58,7 +56,6 @@ export interface WeiboDestroyResponse {
 
 export interface WeiboShowStatusOptions {
     id: string;
-    cookiesPath: string;
     locale?: string;
     isGetLongText?: boolean;
 }
@@ -85,7 +82,6 @@ export interface WeiboShowStatusResponse {
 
 export interface WeiboSetLikeOptions {
     statusId: string;
-    cookiesPath: string;
 }
 
 export interface WeiboSetLikeResponse {
@@ -106,7 +102,6 @@ export interface WeiboSetLikeResponse {
 export interface WeiboRepostOptions {
     statusId: string;
     comment?: string;
-    cookiesPath: string;
 }
 
 export interface WeiboRepostResponse {
@@ -128,7 +123,6 @@ export interface WeiboRepostResponse {
 // Feed/Timeline Options & Responses
 
 export interface WeiboUnreadTimelineOptions {
-    cookiesPath: string;
     listId?: string;
     refresh?: number;
     sinceId?: number;
@@ -136,7 +130,6 @@ export interface WeiboUnreadTimelineOptions {
 }
 
 export interface WeiboFeedTimelineOptions {
-    cookiesPath: string;
     listId?: string;
     refresh?: number;
     sinceId?: number;
@@ -155,7 +148,6 @@ export interface TimelineCheckResult {
 export interface WeiboCreateCommentOptions {
     statusId: string;
     comment: string;
-    cookiesPath: string;
 }
 
 export interface WeiboCreateCommentResponse {

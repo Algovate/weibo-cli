@@ -2,7 +2,8 @@
  * Comment-related Weibo API functions.
  */
 
-import { resolveCookieHeaderAndXsrf, buildWeiboDefaultHeaders } from "./http";
+import { buildWeiboDefaultHeaders } from "./http";
+import { cookieManager } from "./cookieManager";
 import type {
     WeiboCreateCommentOptions,
     WeiboCreateCommentResponse
@@ -14,9 +15,7 @@ import type {
 export async function createCommentViaApi(
     options: WeiboCreateCommentOptions
 ): Promise<WeiboCreateCommentResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const body = new URLSearchParams();
     body.set("id", options.statusId);

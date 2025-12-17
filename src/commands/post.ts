@@ -5,7 +5,7 @@ import { DEFAULT_HEADLESS } from "../config";
 import { logger } from "../logger";
 import { WeiboPublisher } from "../weiboPublisher";
 import type { PostOptions } from "../types";
-import { getGlobalOpts } from "../utils/cliHelpers";
+import { getGlobalOpts, ensureCookiesInit } from "../utils/cliHelpers";
 
 export function registerPostCommand(program: Command): void {
     program
@@ -24,6 +24,7 @@ export function registerPostCommand(program: Command): void {
                     throw new Error("Post text cannot be empty.");
                 }
 
+                await ensureCookiesInit(globalOpts);
                 publisher = new WeiboPublisher();
 
                 const imagePaths = opts.image ?? [];
@@ -55,7 +56,6 @@ export function registerPostCommand(program: Command): void {
                     text,
                     imagePaths,
                     videoPath: opts.video,
-                    cookiesPath: globalOpts.cookies,
                     headless: opts.headless ?? DEFAULT_HEADLESS
                 };
 

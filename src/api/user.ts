@@ -2,19 +2,17 @@
  * User-related Weibo API functions.
  */
 
-import { resolveCookieHeaderAndXsrf, buildWeiboDefaultHeaders } from "./http";
+import { buildWeiboDefaultHeaders } from "./http";
+import { cookieManager } from "./cookieManager";
 import type { WeiboUserInfoResponse } from "./types";
 
 /**
  * Fetch user popcard/info via the Weibo API.
  */
 export async function fetchUserPopcard(options: {
-    cookiesPath: string;
     userId: string;
 }): Promise<WeiboUserInfoResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const url = new URL("https://weibo.com/ajax/user/popcard/get");
     url.searchParams.set("id", options.userId);

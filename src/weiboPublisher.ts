@@ -5,7 +5,7 @@ import { launchBrowser } from "./browser";
 import { BASE_URL, DEFAULT_TIMEOUT_MS } from "./config";
 import { logger } from "./logger";
 import type { AuthOptions, PostOptions } from "./types";
-import { postStatusViaApi, extractCanonicalId, uploadImage, uploadVideo } from "./api";
+import { postStatusViaApi, extractCanonicalId, uploadImage, uploadVideo, cookieManager } from "./api";
 import { WeiboPostResponse } from "./api/types";
 
 export class WeiboPublisher {
@@ -64,7 +64,7 @@ export class WeiboPublisher {
         logger.info(`Uploading image: ${absImgPath}`);
 
         try {
-          const pid = await uploadImage(absImgPath, options.cookiesPath);
+          const pid = await uploadImage(absImgPath);
           logger.info(`Uploaded image, pid=${pid}`);
           // Assuming JPEG type for simplicity, or we could detect extension. 
           // Weibo API usually accepts generic or specific types. 
@@ -90,14 +90,8 @@ export class WeiboPublisher {
       const absVideoPath = path.resolve(options.videoPath);
       logger.info(`Uploading video: ${absVideoPath}`);
 
-      // We need cookies to upload video
-      const cookiesStr = await fs.readFile(path.resolve(options.cookiesPath), 'utf-8');
-      const cookies = JSON.parse(cookiesStr);
-      // Cookies in file are array of objects with name, value. Convert to "name=value".
-      const cookieStrings = cookies.map((c: any) => `${c.name}=${c.value}`);
-
       try {
-        const videoResult = await uploadVideo(absVideoPath, cookieStrings);
+        const videoResult = await uploadVideo(absVideoPath);
         logger.info(`Video uploaded. Media ID: ${videoResult.media_id}`);
 
         // Construct media JSON for statuses/update
@@ -126,7 +120,6 @@ export class WeiboPublisher {
     logger.info("Posting via Weibo AJAX API (no browser automation)...");
     const response = await postStatusViaApi({
       text: options.text,
-      cookiesPath: options.cookiesPath,
       picId,
       media: mediaData
     });

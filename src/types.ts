@@ -7,7 +7,6 @@ export interface PostOptions {
   text: string;
   imagePaths?: string[];
   videoPath?: string;
-  cookiesPath: string;
   headless?: boolean;
 }
 

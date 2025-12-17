@@ -6,7 +6,7 @@ import {
     fetchGroupsTimeline,
     fetchUnreadFriendsTimeline
 } from "../api";
-import { getGlobalOpts, output } from "../utils/cliHelpers";
+import { getGlobalOpts, ensureCookiesInit, output } from "../utils/cliHelpers";
 
 export function registerFeedCommands(program: Command): void {
     const feedCmd = program
@@ -26,11 +26,11 @@ export function registerFeedCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const listId = opts.listId ?? DEFAULT_LIST_ID;
                 const fid = opts.fid ?? listId;
 
                 const result = await fetchFriendsTimeline({
-                    cookiesPath: globalOpts.cookies,
                     listId,
                     fid,
                     refresh: Number(opts.refresh ?? "4"),
@@ -59,10 +59,10 @@ export function registerFeedCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const fastRefresh = opts.fastRefresh !== undefined ? Boolean(Number(opts.fastRefresh)) : true;
 
                 const result = await fetchGroupsTimeline({
-                    cookiesPath: globalOpts.cookies,
                     listId,
                     refresh: Number(opts.refresh ?? "4"),
                     sinceId: Number(opts.sinceId ?? "0"),
@@ -90,8 +90,8 @@ export function registerFeedCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const result = await fetchUnreadFriendsTimeline({
-                    cookiesPath: globalOpts.cookies,
                     listId: opts.listId,
                     refresh: Number(opts.refresh ?? "4"),
                     sinceId: Number(opts.sinceId ?? "0"),

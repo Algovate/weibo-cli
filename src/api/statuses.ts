@@ -2,7 +2,8 @@
  * Status-related Weibo API functions.
  */
 
-import { resolveCookieHeaderAndXsrf, buildWeiboDefaultHeaders } from "./http";
+import { buildWeiboDefaultHeaders } from "./http";
+import { cookieManager } from "./cookieManager";
 import { extractCanonicalId } from "./utils";
 import type {
     WeiboApiPostOptions,
@@ -23,9 +24,7 @@ import type {
 export async function postStatusViaApi(
     options: WeiboApiPostOptions
 ): Promise<WeiboPostResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const body = new URLSearchParams();
     body.set("content", options.text);
@@ -81,9 +80,7 @@ export async function postStatusViaApi(
 export async function destroyStatusViaApi(
     options: WeiboDestroyOptions
 ): Promise<WeiboDestroyResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const headers = {
         ...buildWeiboDefaultHeaders(xsrfToken, cookieHeader),
@@ -120,9 +117,7 @@ export async function destroyStatusViaApi(
 export async function showStatusViaApi(
     options: WeiboShowStatusOptions
 ): Promise<WeiboShowStatusResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const url = new URL("https://weibo.com/ajax/statuses/show");
     url.searchParams.set("id", options.id);
@@ -164,9 +159,7 @@ async function likeActionViaApi(
     options: WeiboSetLikeOptions,
     action: "setLike" | "cancelLike"
 ): Promise<WeiboSetLikeResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const headers = {
         ...buildWeiboDefaultHeaders(xsrfToken, cookieHeader),
@@ -214,9 +207,7 @@ export async function cancelLikeViaApi(
 export async function repostStatusViaApi(
     options: WeiboRepostOptions
 ): Promise<WeiboRepostResponse> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(
-        options.cookiesPath
-    );
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
 
     const body = new URLSearchParams();
     body.set("id", options.statusId);

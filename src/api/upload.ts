@@ -1,6 +1,7 @@
 
 import { promises as fs } from "fs";
-import { resolveCookieHeaderAndXsrf, buildWeiboDefaultHeaders } from "./http";
+import { buildWeiboDefaultHeaders } from "./http";
+import { cookieManager } from "./cookieManager";
 import { crc32, calculateBufferMd5 } from "../utils/crypto";
 
 interface WeiboUploadResponse {
@@ -19,11 +20,10 @@ interface WeiboUploadResponse {
  * Upload an image to Weibo.
  * 
  * @param filePath Absolute path to the image file.
- * @param cookiesPath Path to the cookies JSON file.
  * @returns The PID of the uploaded image.
  */
-export async function uploadImage(filePath: string, cookiesPath: string): Promise<string> {
-    const { cookieHeader, xsrfToken } = await resolveCookieHeaderAndXsrf(cookiesPath);
+export async function uploadImage(filePath: string): Promise<string> {
+    const { cookieHeader, xsrfToken } = cookieManager.getCredentials();
     const fileBuffer = await fs.readFile(filePath);
 
     // Calculate checksums

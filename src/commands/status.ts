@@ -8,7 +8,7 @@ import {
     repostStatusViaApi,
     createCommentViaApi
 } from "../api";
-import { getGlobalOpts, output } from "../utils/cliHelpers";
+import { getGlobalOpts, ensureCookiesInit, output } from "../utils/cliHelpers";
 
 export function registerStatusCommands(program: Command): void {
     const statusCmd = program
@@ -26,9 +26,9 @@ export function registerStatusCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const json = await showStatusViaApi({
                     id,
-                    cookiesPath: globalOpts.cookies,
                     locale: opts.locale,
                     isGetLongText: opts.longtext !== false
                 });
@@ -60,9 +60,9 @@ export function registerStatusCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const json = await destroyStatusViaApi({
-                    id,
-                    cookiesPath: globalOpts.cookies
+                    id
                 });
 
                 if (globalOpts.json) {
@@ -92,9 +92,9 @@ export function registerStatusCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const json = await setLikeViaApi({
-                    statusId: id,
-                    cookiesPath: globalOpts.cookies
+                    statusId: id
                 });
 
                 if (globalOpts.json) {
@@ -125,9 +125,9 @@ export function registerStatusCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const json = await cancelLikeViaApi({
-                    statusId: id,
-                    cookiesPath: globalOpts.cookies
+                    statusId: id
                 });
 
                 if (globalOpts.json) {
@@ -157,10 +157,10 @@ export function registerStatusCommands(program: Command): void {
             const globalOpts = getGlobalOpts(this);
 
             try {
+                await ensureCookiesInit(globalOpts);
                 const json = await repostStatusViaApi({
                     statusId: id,
-                    comment: opts.text,
-                    cookiesPath: globalOpts.cookies
+                    comment: opts.text
                 });
 
                 if (globalOpts.json) {
@@ -201,10 +201,10 @@ export function registerStatusCommands(program: Command): void {
                     throw new Error("Comment text cannot be empty.");
                 }
 
+                await ensureCookiesInit(globalOpts);
                 const json = await createCommentViaApi({
                     statusId: id,
-                    comment: text,
-                    cookiesPath: globalOpts.cookies
+                    comment: text
                 });
 
                 if (globalOpts.json) {

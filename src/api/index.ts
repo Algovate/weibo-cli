@@ -8,6 +8,9 @@ export * from "./types";
 // HTTP utilities
 export * from "./http";
 
+// Cookie management
+export * from "./cookieManager";
+
 // Utility functions
 export * from "./utils";
 
